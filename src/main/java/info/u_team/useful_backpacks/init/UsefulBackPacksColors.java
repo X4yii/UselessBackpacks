@@ -1,24 +1,25 @@
 package info.u_team.useful_backpacks.init;
 
-import info.u_team.useful_backpacks.item.ItemBackPack;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.color.ItemColors;
-import net.minecraftforge.fml.relauncher.*;
+import info.u_team.useful_backpacks.UsefulBackPacksConstants;
+import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class UsefulBackPacksColors {
-	
-	private static ItemColors itemcolors;
-	
-	public static void init() {
-		itemcolors = Minecraft.getMinecraft().getItemColors();
-		item();
+@Mod.EventBusSubscriber(modid = UsefulBackPacksConstants.MODID, value = Side.CLIENT)
+public final class UsefulBackPacksColors {
+
+	@SubscribeEvent
+	public static void onRegisterItemColors(ColorHandlerEvent.Item event) {
+		event.getItemColors().registerItemColorHandler(
+				(stack, tintIndex) -> UsefulBackPacksItems.backpack.getColor(stack),
+				UsefulBackPacksItems.backpack
+		);
 	}
-	
-	private static void item() {
-		final ItemBackPack backpacks = UsefulBackPacksItems.backpack;
-		itemcolors.registerItemColorHandler((stack, index) -> {
-			return backpacks.getColor(stack);
-		}, backpacks);
+
+	private UsefulBackPacksColors() {
 	}
+
 }

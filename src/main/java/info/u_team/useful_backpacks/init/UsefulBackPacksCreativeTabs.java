@@ -1,14 +1,22 @@
 package info.u_team.useful_backpacks.init;
 
-import info.u_team.u_team_core.creativetab.UCreativeTab;
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class UsefulBackPacksCreativeTabs {
-	
-	public static final UCreativeTab tab = new UCreativeTab(UsefulBackPacksConstants.MODID, "tab");
-	
-	public static void init() {
-		tab.setIcon(UsefulBackPacksItems.backpack);
+public final class UsefulBackPacksCreativeTabs {
+
+	public static final CreativeTabs TAB = new CreativeTabs(UsefulBackPacksConstants.MODID + ":tab") {
+		@SideOnly(Side.CLIENT)
+		@Override
+		public ItemStack createIcon() {
+			return new ItemStack(UsefulBackPacksItems.backpack);
+		}
+	};
+
+	private UsefulBackPacksCreativeTabs() {
 	}
-	
+
 }
