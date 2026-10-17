@@ -2,7 +2,7 @@ package info.u_team.useful_backpacks.item;
 
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
-import info.u_team.useful_backpacks.config.ServerConfig;
+import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.container.ContainerBackPack;
 import info.u_team.useful_backpacks.enums.EnumBackPacks;
 import info.u_team.useful_backpacks.init.UsefulBackPacksCreativeTabs;
@@ -120,7 +120,7 @@ public class ItemBackPack extends Item {
 
 	@Override
 	public NBTTagCompound getNBTShareTag(ItemStack stack) {
-		if (ServerConfig.shareAllNBTData) {
+		if (UselessBackpacksConfig.server.shareAllNBTData) {
 			return super.getNBTShareTag(stack);
 		}
 		if (!stack.hasTagCompound()) {
