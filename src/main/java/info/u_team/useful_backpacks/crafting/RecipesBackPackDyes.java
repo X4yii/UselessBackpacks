@@ -1,135 +1,109 @@
 package info.u_team.useful_backpacks.crafting;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import com.google.common.collect.Lists;
-
 import info.u_team.useful_backpacks.item.ItemBackPack;
+import info.u_team.useful_backpacks.util.BackpackColorUtil;
 import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.*;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.oredict.DyeUtils;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 
-public class RecipesBackPackDyes extends net.minecraftforge.registries.IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
-	
-	/**
-	 * TODO Just Copied {@link RecipesArmorDyes} -> Works well, but code is ugly
-	 */
-	
+public class RecipesBackPackDyes extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
+
 	@Override
 	public boolean matches(InventoryCrafting inv, World worldIn) {
-		ItemStack itemstack = ItemStack.EMPTY;
-		final List<ItemStack> list = Lists.<ItemStack> newArrayList();
-		
+		ItemStack backpackStack = ItemStack.EMPTY;
+		boolean hasDye = false;
+
 		for (int i = 0; i < inv.getSizeInventory(); ++i) {
-			final ItemStack itemstack1 = inv.getStackInSlot(i);
-			
-			if (!itemstack1.isEmpty()) {
-				if (itemstack1.getItem() instanceof ItemBackPack) {
-					itemstack = itemstack1;
-				} else {
-					if (!net.minecraftforge.oredict.DyeUtils.isDye(itemstack1)) {
-						return false;
-					}
-					
-					list.add(itemstack1);
+			final ItemStack slotStack = inv.getStackInSlot(i);
+			if (slotStack.isEmpty()) {
+				continue;
+			}
+			if (slotStack.getItem() instanceof ItemBackPack) {
+				if (!backpackStack.isEmpty()) {
+					return false;
 				}
+				backpackStack = slotStack;
+			} else if (DyeUtils.isDye(slotStack)) {
+				hasDye = true;
+			} else {
+				return false;
 			}
 		}
-		
-		return !itemstack.isEmpty() && !list.isEmpty();
+
+		return !backpackStack.isEmpty() && hasDye;
 	}
-	
+
 	@Override
 	public ItemStack getCraftingResult(InventoryCrafting inv) {
-		ItemStack itemstack = ItemStack.EMPTY;
-		final int[] aint = new int[3];
-		int i = 0;
-		int j = 0;
-		ItemBackPack itemarmor = null;
-		
+		ItemStack result = ItemStack.EMPTY;
+		ItemBackPack backpackItem = null;
+		Integer baseColor = null;
+		final List<float[]> addedColors = new ArrayList<>();
+
 		for (int k = 0; k < inv.getSizeInventory(); ++k) {
-			final ItemStack itemstack1 = inv.getStackInSlot(k);
-			
-			if (!itemstack1.isEmpty()) {
-				if (itemstack1.getItem() instanceof ItemBackPack) {
-					itemarmor = (ItemBackPack) itemstack1.getItem();
-					
-					itemstack = itemstack1.copy();
-					itemstack.setCount(1);
-					
-					if (itemarmor.hasColor(itemstack1)) {
-						final int l = itemarmor.getColor(itemstack);
-						final float f = (l >> 16 & 255) / 255.0F;
-						final float f1 = (l >> 8 & 255) / 255.0F;
-						final float f2 = (l & 255) / 255.0F;
-						i = (int) (i + Math.max(f, Math.max(f1, f2)) * 255.0F);
-						aint[0] = (int) (aint[0] + f * 255.0F);
-						aint[1] = (int) (aint[1] + f1 * 255.0F);
-						aint[2] = (int) (aint[2] + f2 * 255.0F);
-						++j;
-					}
-				} else {
-					if (!net.minecraftforge.oredict.DyeUtils.isDye(itemstack1)) {
-						return ItemStack.EMPTY;
-					}
-					
-					final float[] afloat = net.minecraftforge.oredict.DyeUtils.colorFromStack(itemstack1).get().getColorComponentValues();
-					final int l1 = (int) (afloat[0] * 255.0F);
-					final int i2 = (int) (afloat[1] * 255.0F);
-					final int j2 = (int) (afloat[2] * 255.0F);
-					i += Math.max(l1, Math.max(i2, j2));
-					aint[0] += l1;
-					aint[1] += i2;
-					aint[2] += j2;
-					++j;
+			final ItemStack slotStack = inv.getStackInSlot(k);
+			if (slotStack.isEmpty()) {
+				continue;
+			}
+			if (slotStack.getItem() instanceof ItemBackPack) {
+				if (!result.isEmpty()) {
+					return ItemStack.EMPTY;
 				}
+				backpackItem = (ItemBackPack) slotStack.getItem();
+				result = slotStack.copy();
+				result.setCount(1);
+				if (backpackItem.hasColor(slotStack)) {
+					baseColor = backpackItem.getColor(slotStack);
+				}
+			} else {
+				final java.util.Optional<EnumDyeColor> optColor = DyeUtils.colorFromStack(slotStack);
+				if (!optColor.isPresent()) {
+					return ItemStack.EMPTY;
+				}
+				addedColors.add(optColor.get().getColorComponentValues());
 			}
 		}
-		
-		if (itemarmor == null) {
+
+		if (backpackItem == null || result.isEmpty() || addedColors.isEmpty()) {
 			return ItemStack.EMPTY;
-		} else {
-			int i1 = aint[0] / j;
-			int j1 = aint[1] / j;
-			int k1 = aint[2] / j;
-			final float f3 = (float) i / (float) j;
-			final float f4 = Math.max(i1, Math.max(j1, k1));
-			i1 = (int) (i1 * f3 / f4);
-			j1 = (int) (j1 * f3 / f4);
-			k1 = (int) (k1 * f3 / f4);
-			int k2 = (i1 << 8) + j1;
-			k2 = (k2 << 8) + k1;
-			itemarmor.setColor(itemstack, k2);
-			return itemstack;
 		}
+
+		final int mixedColor = BackpackColorUtil.mixColors(baseColor, addedColors);
+		backpackItem.setColor(result, mixedColor);
+		return result;
 	}
-	
+
 	@Override
 	public ItemStack getRecipeOutput() {
 		return ItemStack.EMPTY;
 	}
-	
+
 	@Override
 	public NonNullList<ItemStack> getRemainingItems(InventoryCrafting inv) {
-		final NonNullList<ItemStack> nonnulllist = NonNullList.<ItemStack> withSize(inv.getSizeInventory(), ItemStack.EMPTY);
-		
-		for (int i = 0; i < nonnulllist.size(); ++i) {
-			final ItemStack itemstack = inv.getStackInSlot(i);
-			nonnulllist.set(i, net.minecraftforge.common.ForgeHooks.getContainerItem(itemstack));
+		final NonNullList<ItemStack> remaining = NonNullList.withSize(inv.getSizeInventory(), ItemStack.EMPTY);
+		for (int i = 0; i < remaining.size(); ++i) {
+			remaining.set(i, ForgeHooks.getContainerItem(inv.getStackInSlot(i)));
 		}
-		
-		return nonnulllist;
+		return remaining;
 	}
-	
+
 	@Override
 	public boolean isDynamic() {
 		return true;
 	}
-	
+
 	@Override
 	public boolean canFit(int width, int height) {
 		return width * height >= 2;
 	}
+
 }
