@@ -3,22 +3,31 @@ package info.u_team.useful_backpacks.item;
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
+import info.u_team.useful_backpacks.container.BackpackSource;
 import info.u_team.useful_backpacks.container.ContainerBackPack;
 import info.u_team.useful_backpacks.enums.EnumBackPacks;
 import info.u_team.useful_backpacks.init.UsefulBackPacksCreativeTabs;
 import info.u_team.useful_backpacks.util.BackpackColorUtil;
+import net.minecraft.block.BlockCauldron;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.stats.StatList;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemBackPack extends Item {
 
@@ -31,14 +40,40 @@ public class ItemBackPack extends Item {
 	}
 
 	@Override
+	public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
+		if (!UselessBackpacksConfig.common.allowCauldronWashing) {
+			return EnumActionResult.PASS;
+		}
+		final ItemStack stack = player.getHeldItem(hand);
+		if (!hasColor(stack)) {
+			return EnumActionResult.PASS;
+		}
+		final IBlockState state = world.getBlockState(pos);
+		if (state.getBlock() == Blocks.CAULDRON) {
+			final int level = state.getValue(BlockCauldron.LEVEL);
+			if (level > 0) {
+				if (!world.isRemote) {
+					removeColor(stack);
+					Blocks.CAULDRON.setWaterLevel(world, pos, state, level - 1);
+					player.addStat(StatList.ARMOR_CLEANED);
+				}
+				return EnumActionResult.SUCCESS;
+			}
+		}
+		return EnumActionResult.PASS;
+	}
+
+	@Override
 	public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
 		if (player == null || hand == null) {
 			return new ActionResult<>(EnumActionResult.FAIL, ItemStack.EMPTY);
 		}
+		final ItemStack held = player.getHeldItem(hand);
 		if (!world.isRemote) {
-			player.openGui(UsefulBackpacksMod.getInstance(), hand == EnumHand.MAIN_HAND ? 0 : 1, world, 0, 0, 0);
+			final BackpackSource source = hand == EnumHand.MAIN_HAND ? BackpackSource.MAIN_HAND : BackpackSource.OFF_HAND;
+			player.openGui(UsefulBackpacksMod.getInstance(), source.getGuiId(), world, 0, 0, 0);
 		}
-		return new ActionResult<>(EnumActionResult.SUCCESS, player.getHeldItem(hand));
+		return new ActionResult<>(EnumActionResult.SUCCESS, held);
 	}
 
 	@Override
@@ -136,7 +171,13 @@ public class ItemBackPack extends Item {
 
 	@Override
 	public boolean onDroppedByPlayer(ItemStack item, EntityPlayer player) {
-		return !(player.openContainer instanceof ContainerBackPack);
+		if (player != null && player.openContainer instanceof ContainerBackPack) {
+			final ItemStack openStack = ((ContainerBackPack) player.openContainer).getOpenBackpackStack();
+			if (openStack == item) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 }

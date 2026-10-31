@@ -1,0 +1,50 @@
+package info.u_team.useful_backpacks.container;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+
+public enum BackpackSource {
+
+	MAIN_HAND(0),
+	OFF_HAND(1),
+	INVENTORY(2);
+
+	private final int guiId;
+
+	BackpackSource(int guiId) {
+		this.guiId = guiId;
+	}
+
+	public int getGuiId() {
+		return guiId;
+	}
+
+	public static BackpackSource byGuiId(int id) {
+		for (final BackpackSource source : values()) {
+			if (source.guiId == id) {
+				return source;
+			}
+		}
+		return null;
+	}
+
+	public ItemStack resolveStack(EntityPlayer player, int slotIndex) {
+		if (player == null) {
+			return ItemStack.EMPTY;
+		}
+		switch (this) {
+		case MAIN_HAND:
+			return player.getHeldItemMainhand();
+		case OFF_HAND:
+			return player.getHeldItemOffhand();
+		case INVENTORY:
+			if (slotIndex >= 0 && slotIndex < player.inventory.getSizeInventory()) {
+				return player.inventory.getStackInSlot(slotIndex);
+			}
+			return ItemStack.EMPTY;
+		default:
+			return ItemStack.EMPTY;
+		}
+	}
+
+}
