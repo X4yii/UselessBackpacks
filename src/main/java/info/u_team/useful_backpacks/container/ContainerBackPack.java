@@ -3,6 +3,7 @@ package info.u_team.useful_backpacks.container;
 import java.util.List;
 import java.util.Map;
 
+import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
 import info.u_team.useful_backpacks.enums.EnumBackPacks;
 import info.u_team.useful_backpacks.inventory.InventoryBackPack;
 import info.u_team.useful_backpacks.item.ItemBackPack;
@@ -12,6 +13,7 @@ import invtweaks.api.container.ContainerSection;
 import invtweaks.api.container.ContainerSectionCallback;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
@@ -140,6 +142,9 @@ public class ContainerBackPack extends Container {
 		super.onContainerClosed(playerIn);
 		if (inventory instanceof InventoryBackPack) {
 			((InventoryBackPack) inventory).saveIfDirty();
+		}
+		if (source == BackpackSource.DEDICATED_SLOT && playerIn instanceof EntityPlayerMP) {
+			BackpackSlotHandler.syncToSelfAndTracking((EntityPlayerMP) playerIn);
 		}
 	}
 

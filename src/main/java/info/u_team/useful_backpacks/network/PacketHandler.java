@@ -13,6 +13,8 @@ public final class PacketHandler {
 
 	public static void init() {
 		INSTANCE.registerMessage(PacketOpenBackpack.Handler.class, PacketOpenBackpack.class, nextId++, Side.SERVER);
+		INSTANCE.registerMessage(PacketSyncBackpackSlot.Handler.class, PacketSyncBackpackSlot.class, nextId++, Side.CLIENT);
+		INSTANCE.registerMessage(PacketInteractBackpackSlot.Handler.class, PacketInteractBackpackSlot.class, nextId++, Side.SERVER);
 	}
 
 	private PacketHandler() {

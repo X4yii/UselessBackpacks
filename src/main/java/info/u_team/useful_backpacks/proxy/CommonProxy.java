@@ -1,6 +1,7 @@
 package info.u_team.useful_backpacks.proxy;
 
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
+import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
 import info.u_team.useful_backpacks.handler.UsefulBackPacksGuiHandler;
 import info.u_team.useful_backpacks.network.PacketHandler;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -11,6 +12,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 public class CommonProxy {
 
 	public void preinit(FMLPreInitializationEvent event) {
+		BackpackSlotHandler.register();
 		PacketHandler.init();
 	}
 
