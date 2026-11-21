@@ -2,6 +2,7 @@ package info.u_team.useful_backpacks.network;
 
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
+import info.u_team.useful_backpacks.compat.baubles.BaublesCompat;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.container.BackpackSource;
 import info.u_team.useful_backpacks.item.ItemBackPack;
@@ -39,6 +40,12 @@ public class PacketOpenBackpack implements IMessage {
 			final ItemStack dedicated = BackpackSlotHandler.getEquippedBackpack(player);
 			if (!dedicated.isEmpty() && dedicated.getItem() instanceof ItemBackPack) {
 				player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.DEDICATED_SLOT.getGuiId(), player.world, 0, 0, 0);
+				return;
+			}
+
+			final int baubleSlot = BaublesCompat.findBackpackSlot(player);
+			if (baubleSlot >= 0) {
+				player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.BAUBLE.getGuiId(), player.world, baubleSlot, 0, 0);
 				return;
 			}
 

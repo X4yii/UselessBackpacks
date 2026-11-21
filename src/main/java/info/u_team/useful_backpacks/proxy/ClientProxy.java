@@ -1,6 +1,7 @@
 package info.u_team.useful_backpacks.proxy;
 
 import info.u_team.useful_backpacks.client.KeyHandler;
+import info.u_team.useful_backpacks.compat.baubles.BaublesCompat;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -19,6 +20,7 @@ public class ClientProxy extends CommonProxy {
 	public void init(FMLInitializationEvent event) {
 		super.init(event);
 		KeyHandler.init();
+		BaublesCompat.initClient();
 	}
 
 	@Override

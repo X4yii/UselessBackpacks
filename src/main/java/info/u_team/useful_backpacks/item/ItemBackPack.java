@@ -1,5 +1,7 @@
 package info.u_team.useful_backpacks.item;
 
+import baubles.api.BaubleType;
+import baubles.api.IBauble;
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
@@ -11,6 +13,7 @@ import info.u_team.useful_backpacks.util.BackpackColorUtil;
 import net.minecraft.block.BlockCauldron;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
@@ -26,10 +29,12 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemBackPack extends Item {
+@Optional.Interface(iface = "baubles.api.IBauble", modid = "baubles")
+public class ItemBackPack extends Item implements IBauble {
 
 	public ItemBackPack(String name) {
 		setRegistryName(new ResourceLocation(UsefulBackPacksConstants.MODID, name));
@@ -174,6 +179,31 @@ public class ItemBackPack extends Item {
 		if (player != null && player.openContainer instanceof ContainerBackPack) {
 			final ItemStack openStack = ((ContainerBackPack) player.openContainer).getOpenBackpackStack();
 			if (openStack == item) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+
+	@Optional.Method(modid = "baubles")
+	@Override
+	public BaubleType getBaubleType(ItemStack itemstack) {
+		return BaubleType.BODY;
+	}
+
+	@Optional.Method(modid = "baubles")
+	@Override
+	public boolean canEquip(ItemStack itemstack, EntityLivingBase player) {
+		return UselessBackpacksConfig.common.allowBaublesBodySlot;
+	}
+
+	@Optional.Method(modid = "baubles")
+	@Override
+	public boolean canUnequip(ItemStack itemstack, EntityLivingBase player) {
+		if (player instanceof EntityPlayer && ((EntityPlayer) player).openContainer instanceof ContainerBackPack) {
+			final ContainerBackPack container = (ContainerBackPack) ((EntityPlayer) player).openContainer;
+			if (container.getSource() == BackpackSource.BAUBLE && container.getOpenBackpackStack() == itemstack) {
 				return false;
 			}
 		}
