@@ -1,15 +1,14 @@
 [
-	{
-		"modid": "usefulbackpacks",
-		"name": "Useful Backpacks",
-		"version": "${version}",
-		"mcversion": "${mcversion}",
-		"description": "This mod adds cool new backpacks to your game.",
-		"url": "https://u-team.info/mod/usefulbackpacks",
-		"authorList": [
-			"HyCraftHD"
-		],
-		"credits": "Team U-Team",
-		"logoFile": "assets/usefulbackpacks/logo.png"
-	}
+  {
+    "modid": "usefulbackpacks",
+    "name": "uselessbackpack",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "description": "Standalone fork of Useful Backpacks for Minecraft 1.12.2 without U Team Core, featuring a dedicated Baubles backpack slot, keybind, inventory tooltips, bug fixes, and mod integrations.",
+    "url": "https://github.com/X4yii/UselessBackpacks",
+    "authorList": [
+      "X4yii"
+    ],
+    "credits": "Forked from Useful Backpacks by HyCraftHD / U-Team (Apache-2.0)"
+  }
 ]

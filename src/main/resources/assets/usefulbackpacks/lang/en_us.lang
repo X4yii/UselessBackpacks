@@ -1,5 +1,19 @@
-itemGroup.usefulbackpacks:tab=Useful Backpacks
+itemGroup.usefulbackpacks:tab=uselessbackpack
 
 usefulbackpacks:item.backpack.small.name=Small Backpack
 usefulbackpacks:item.backpack.medium.name=Medium Backpack
 usefulbackpacks:item.backpack.large.name=Large Backpack
+
+key.categories.usefulbackpacks=uselessbackpack
+key.usefulbackpacks.open=Open Backpack
+
+tooltip.usefulbackpacks.empty=Empty
+tooltip.usefulbackpacks.slots=%d / %d slots
+tooltip.usefulbackpacks.more=... and %d more
+tooltip.usefulbackpacks.hold_shift=Hold Shift to preview contents
+tooltip.usefulbackpacks.no_nbt_sync=Contents hidden (server NBT sync disabled)
+tooltip.usefulbackpacks.dedicated_slot=Backpack Slot
+
+config.uselessbackpacks.common=Common
+config.uselessbackpacks.client=Client
+config.uselessbackpacks.server=Server

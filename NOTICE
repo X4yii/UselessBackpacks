@@ -1,0 +1,18 @@
+uselessbackpacks (Mod name: uselessbackpack)
+Unofficial fork of Useful Backpacks for Minecraft Forge 1.12.2.
+
+Original Work:
+  Useful Backpacks (https://github.com/MC-U-Team/Useful-Backpacks)
+  Copyright 2019 Uteam (http://u-team.info)
+  Licensed under the Apache License, Version 2.0.
+
+Major Modifications in this Fork:
+  - Removed dependency on U Team Core (u_team_core); migrated to standard Minecraft Forge 1.12.2 APIs.
+  - Migrated build system to RetroFuturaGradle.
+  - Fixed NBT serialization performance (dirty-flag persistence instead of every-tick serialization).
+  - Fixed container slot locking, shift-click validation, nesting depth limits, item blacklist, cauldron dye washing, and recipe bugs.
+  - Added networking and configurable keybind to open backpacks from the dedicated slot, Baubles, hands, hotbar, or inventory.
+  - Added a dedicated backpack slot (Forge player capability) integrated into the Baubles GUI with multiplayer sync, death/keepInventory handling, and back renderer.
+  - Added visual grid and text-list inventory tooltip preview with conflict handling.
+  - Added integrations for JEI (per-color subtypes and explicit colored/dye recipes), Inventory Bogo Sorter, fixed Inventory Tweaks hotbar mapping, and CraftTweaker/GroovyScript compatibility.
+  - Replaced U-Team branding and logo; original item and GUI textures are retained under Apache License 2.0.
