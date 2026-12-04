@@ -5,7 +5,6 @@ An unofficial, standalone fork of **Useful Backpacks** for **Minecraft Forge 1.1
 > **Fork Notice:** This project is an independent, unofficial fork of [MC-U-Team/Useful-Backpacks](https://github.com/MC-U-Team/Useful-Backpacks) (`1.12.2` branch), licensed under the **Apache License 2.0**. It is not affiliated with or endorsed by U-Team / HyCraftHD. It keeps the original `usefulbackpacks` mod ID, item registry name (`usefulbackpacks:backpack`), metadata, and NBT format so it works as a drop-in replacement for existing 1.12.2 worlds and modpacks.
 
 - **Source Code & Releases:** [GitHub (X4yii/UselessBackpacks)](https://github.com/X4yii/UselessBackpacks)
-- **Bug Tracker:** [GitHub Issues](https://github.com/X4yii/UselessBackpacks/issues)
 
 ---
 
@@ -43,23 +42,7 @@ Configs are generated under `config/uselessbackpacks.cfg` and support live in-ga
 - **Client:** `tooltipMode` (`VISUAL`, `TEXT`, `NONE`), `tooltipRequireShift`, `tooltipCompactMode`, `tooltipMaxTextLines`, `respectOtherTooltipMods`, `renderBackpackOnBack`, `baublesSlotOffsetX`, `baublesSlotOffsetY`
 - **Server:** `shareAllNBTData`
 
----
 
-## Building from Source
-
-Uses **RetroFuturaGradle** targeting **Java 8** (Gradle daemon runs on Java 17/21):
-
-```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew clean test build
-```
-
-To launch a development client:
-
-```bash
-JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew runClient
-```
-
----
 
 ## License
 
