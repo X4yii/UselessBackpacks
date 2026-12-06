@@ -53,7 +53,7 @@ public class BaublesBackpackSlotOverlay {
 
 	@SubscribeEvent
 	public void onDrawForeground(GuiContainerEvent.DrawForeground event) {
-		if (!(event.getGuiContainer() instanceof GuiPlayerExpanded)) {
+		if (!UselessBackpacksConfig.common.enableDedicatedSlot || !(event.getGuiContainer() instanceof GuiPlayerExpanded)) {
 			return;
 		}
 		final Minecraft mc = Minecraft.getMinecraft();
@@ -117,7 +117,7 @@ public class BaublesBackpackSlotOverlay {
 
 	@SubscribeEvent
 	public void onDrawScreenPost(GuiScreenEvent.DrawScreenEvent.Post event) {
-		if (!(event.getGui() instanceof GuiPlayerExpanded)) {
+		if (!UselessBackpacksConfig.common.enableDedicatedSlot || !(event.getGui() instanceof GuiPlayerExpanded)) {
 			return;
 		}
 		final Minecraft mc = Minecraft.getMinecraft();
@@ -155,7 +155,7 @@ public class BaublesBackpackSlotOverlay {
 
 	@SubscribeEvent
 	public void onMouseInputPre(GuiScreenEvent.MouseInputEvent.Pre event) {
-		if (!(event.getGui() instanceof GuiPlayerExpanded)) {
+		if (!UselessBackpacksConfig.common.enableDedicatedSlot || !(event.getGui() instanceof GuiPlayerExpanded)) {
 			return;
 		}
 		final int button = Mouse.getEventButton();

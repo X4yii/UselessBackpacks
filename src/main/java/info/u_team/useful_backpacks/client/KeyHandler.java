@@ -20,7 +20,7 @@ public final class KeyHandler {
 
 	public static final KeyBinding KEY_OPEN_BACKPACK = new KeyBinding(
 			"key.usefulbackpacks.open",
-			Keyboard.KEY_B,
+			Keyboard.KEY_F4,
 			"key.categories.usefulbackpacks"
 	);
 

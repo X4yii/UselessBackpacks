@@ -15,4 +15,5 @@ build/
 eclipse/
 run/
 libs/
+logs/
 *.log

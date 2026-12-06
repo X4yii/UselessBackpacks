@@ -58,7 +58,7 @@ public final class UselessBackpacksConfig {
 		@Config.Name("itemBlacklist")
 		public String[] itemBlacklist = new String[0];
 
-		@Config.Comment("Allows the open-backpack keybind to open a backpack from the main inventory (not only Baubles/hands/hotbar).")
+		@Config.Comment("Allows the open-backpack keybind to also search the main inventory (slots 9-35) if no backpack is in the dedicated slot, hands, or hotbar.")
 		@Config.Name("allowOpenFromInventory")
 		public boolean allowOpenFromInventory = true;
 
@@ -66,9 +66,14 @@ public final class UselessBackpacksConfig {
 		@Config.Name("allowCauldronWashing")
 		public boolean allowCauldronWashing = true;
 
+		@Config.Comment("If true, enables the dedicated backpack slot (in Bubbles' side scroll or next to Offhand in legacy Baubles). Set to false to disable it completely.")
+		@Config.Name("enableDedicatedSlot")
+		public boolean enableDedicatedSlot = true;
+
 		@Config.Comment("If true, backpacks can also be equipped in Baubles' standard BODY slot in addition to the dedicated backpack slot.")
 		@Config.Name("allowBaublesBodySlot")
 		public boolean allowBaublesBodySlot = false;
+
 	}
 
 	public static class Client {

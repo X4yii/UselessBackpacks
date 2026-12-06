@@ -2,6 +2,7 @@ package info.u_team.useful_backpacks.network;
 
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
+import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.container.BackpackSource;
 import info.u_team.useful_backpacks.container.ContainerBackPack;
 import info.u_team.useful_backpacks.item.ItemBackPack;
@@ -51,7 +52,7 @@ public class PacketInteractBackpackSlot implements IMessage {
 		}
 
 		private static void handleInteraction(EntityPlayerMP player, Action action) {
-			if (player == null || !player.isEntityAlive()) {
+			if (player == null || !player.isEntityAlive() || !UselessBackpacksConfig.common.enableDedicatedSlot) {
 				return;
 			}
 			if (player.openContainer instanceof ContainerBackPack) {
