@@ -29,7 +29,15 @@ public final class BaublesCompat {
 	}
 
 	@SideOnly(Side.CLIENT)
-	public static void initClient() {
+	public static void initLegacyClient() {
+		if (isLoaded()) {
+			BaublesCompatImpl.registerRenderLayer();
+			BaublesCompatImpl.registerLegacyOverlay();
+		}
+	}
+
+	@SideOnly(Side.CLIENT)
+	public static void initRenderLayerOnly() {
 		if (isLoaded()) {
 			BaublesCompatImpl.registerRenderLayer();
 		}

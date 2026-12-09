@@ -1,8 +1,8 @@
 package info.u_team.useful_backpacks.compat.baubles;
 
-import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.item.ItemBackPack;
+import info.u_team.useful_backpacks.slot.BackpackSlotManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -29,25 +29,20 @@ public class LayerBackpack implements LayerRenderer<AbstractClientPlayer> {
 			return;
 		}
 
-		ItemStack stack = BackpackSlotHandler.getEquippedBackpack(player);
-		if (stack.isEmpty() || !(stack.getItem() instanceof ItemBackPack)) {
-			final int slot = BaublesCompatImpl.findBackpackSlot(player);
-			if (slot < 0) {
-				return;
-			}
-			stack = BaublesCompatImpl.getBaubleStack(player, slot);
-		}
+		final ItemStack stack = BackpackSlotManager.getEquippedBackpack(player);
 		if (stack.isEmpty() || !(stack.getItem() instanceof ItemBackPack)) {
 			return;
 		}
 
 		GlStateManager.pushMatrix();
 
+		// Follow player torso rotation and crouch offset
 		if (player.isSneaking()) {
 			GlStateManager.translate(0.0F, 0.2F, 0.0F);
 		}
 		renderPlayer.getMainModel().bipedBody.postRender(0.0625F);
 
+		// Offset slightly further back if wearing a chestplate
 		final boolean hasChestplate = !player.getItemStackFromSlot(EntityEquipmentSlot.CHEST).isEmpty();
 		final float zOffset = hasChestplate ? 0.22F : 0.16F;
 

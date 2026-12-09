@@ -2,11 +2,14 @@ package info.u_team.useful_backpacks;
 
 import static info.u_team.useful_backpacks.UsefulBackPacksConstants.*;
 
+import info.u_team.useful_backpacks.compat.baubles.LegacyBaublesSlotProvider;
 import info.u_team.useful_backpacks.proxy.CommonProxy;
+import info.u_team.useful_backpacks.slot.BackpackSlotManager;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
 import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -23,6 +26,12 @@ public class UsefulBackpacksMod {
 
 	@SidedProxy(serverSide = COMMONPROXY, clientSide = CLIENTPROXY)
 	private static CommonProxy proxy;
+
+	@EventHandler
+	public void construction(FMLConstructionEvent event) {
+		BackpackSlotManager.registerProvider(new LegacyBaublesSlotProvider());
+		BackpackSlotManager.onConstruction();
+	}
 
 	@EventHandler
 	public void preinit(FMLPreInitializationEvent event) {

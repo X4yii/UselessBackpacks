@@ -15,6 +15,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 final class BaublesCompatImpl {
 
+	private static boolean renderLayerRegistered;
+	private static boolean legacyOverlayRegistered;
+
 	static int findBackpackSlot(EntityPlayer player) {
 		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
 		if (handler == null) {
@@ -39,10 +42,22 @@ final class BaublesCompatImpl {
 
 	@SideOnly(Side.CLIENT)
 	static void registerRenderLayer() {
+		if (renderLayerRegistered) {
+			return;
+		}
+		renderLayerRegistered = true;
 		final Map<String, RenderPlayer> skinMap = Minecraft.getMinecraft().getRenderManager().getSkinMap();
 		for (final RenderPlayer renderPlayer : skinMap.values()) {
 			renderPlayer.addLayer(new LayerBackpack(renderPlayer));
 		}
+	}
+
+	@SideOnly(Side.CLIENT)
+	static void registerLegacyOverlay() {
+		if (legacyOverlayRegistered) {
+			return;
+		}
+		legacyOverlayRegistered = true;
 		MinecraftForge.EVENT_BUS.register(new BaublesBackpackSlotOverlay());
 	}
 
