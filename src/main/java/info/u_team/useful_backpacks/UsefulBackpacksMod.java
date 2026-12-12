@@ -3,6 +3,7 @@ package info.u_team.useful_backpacks;
 import static info.u_team.useful_backpacks.UsefulBackPacksConstants.*;
 
 import info.u_team.useful_backpacks.compat.baubles.LegacyBaublesSlotProvider;
+import info.u_team.useful_backpacks.compat.bubbles.BubblesSlotProvider;
 import info.u_team.useful_backpacks.proxy.CommonProxy;
 import info.u_team.useful_backpacks.slot.BackpackSlotManager;
 import net.minecraftforge.fml.common.Mod;
@@ -29,6 +30,7 @@ public class UsefulBackpacksMod {
 
 	@EventHandler
 	public void construction(FMLConstructionEvent event) {
+		BackpackSlotManager.registerProvider(new BubblesSlotProvider());
 		BackpackSlotManager.registerProvider(new LegacyBaublesSlotProvider());
 		BackpackSlotManager.onConstruction();
 	}

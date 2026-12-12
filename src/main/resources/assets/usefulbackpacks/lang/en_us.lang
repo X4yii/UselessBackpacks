@@ -13,6 +13,7 @@ tooltip.usefulbackpacks.more=... and %d more
 tooltip.usefulbackpacks.hold_shift=Hold Shift to preview contents
 tooltip.usefulbackpacks.no_nbt_sync=Contents hidden (server NBT sync disabled)
 tooltip.usefulbackpacks.dedicated_slot=Backpack Slot
+usefulbackpacks.type.backpack=Backpack
 
 config.uselessbackpacks.common=Common
 config.uselessbackpacks.client=Client

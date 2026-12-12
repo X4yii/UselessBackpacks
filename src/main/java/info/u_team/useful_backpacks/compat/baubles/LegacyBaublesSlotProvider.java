@@ -4,6 +4,7 @@ import javax.annotation.Nonnull;
 
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
+import info.u_team.useful_backpacks.compat.bubbles.BubblesCompat;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.container.BackpackSource;
 import info.u_team.useful_backpacks.item.ItemBackPack;
@@ -34,7 +35,7 @@ public class LegacyBaublesSlotProvider implements IBackpackSlotProvider {
 
 	@Override
 	public boolean isAvailable() {
-		return BaublesCompat.isLoaded();
+		return BaublesCompat.isLoaded() && !BubblesCompat.isAvailable();
 	}
 
 	@SideOnly(Side.CLIENT)

@@ -74,6 +74,9 @@ public final class UselessBackpacksConfig {
 		@Config.Name("allowBaublesBodySlot")
 		public boolean allowBaublesBodySlot = false;
 
+		@Config.Comment("When Bubbles is installed, automatically grants players 1 dedicated 'usefulbackpacks:backpack' slot in Bubbles' side scroll if they have 0.")
+		@Config.Name("autoGrantBubblesSlot")
+		public boolean autoGrantBubblesSlot = true;
 	}
 
 	public static class Client {

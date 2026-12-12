@@ -51,7 +51,8 @@ repositories {
 
 dependencies {
     // Optional mod integrations (compileOnly so none are required at runtime)
-    compileOnly rfg.deobf('curse.maven:baubles-lts-655747:3916343')
+    // Bubbles is a drop-in superset of legacy Baubles API (provides both BaubleType and IBaubleType/BaubleTypes)
+    compileOnly rfg.deobf('curse.maven:bubbles-a-baubles-fork-995393:6539774')
     compileOnly rfg.deobf('curse.maven:jei-238222:3040523')
     compileOnly rfg.deobf('curse.maven:inventory-bogosorter-632327:8231600')
 

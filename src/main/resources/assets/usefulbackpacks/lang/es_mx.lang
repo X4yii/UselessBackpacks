@@ -13,6 +13,7 @@ tooltip.usefulbackpacks.more=... y %d más
 tooltip.usefulbackpacks.hold_shift=Mantén Shift para ver el contenido
 tooltip.usefulbackpacks.no_nbt_sync=Contenido oculto (sincronización NBT desactivada)
 tooltip.usefulbackpacks.dedicated_slot=Ranura de Mochila
+usefulbackpacks.type.backpack=Mochila
 
 config.uselessbackpacks.common=Común
 config.uselessbackpacks.client=Cliente
