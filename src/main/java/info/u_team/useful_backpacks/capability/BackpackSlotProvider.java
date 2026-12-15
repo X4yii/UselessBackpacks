@@ -34,20 +34,34 @@ public class BackpackSlotProvider implements ICapabilitySerializable<NBTTagCompo
 
 	@Override
 	public NBTTagCompound serializeNBT() {
+		return writeToCompound(instance);
+	}
+
+	@Override
+	public void deserializeNBT(NBTTagCompound nbt) {
+		readFromCompound(instance, nbt);
+	}
+
+	static NBTTagCompound writeToCompound(IBackpackSlot instance) {
 		final NBTTagCompound compound = new NBTTagCompound();
 		final ItemStack stack = instance.getBackpack();
 		if (!stack.isEmpty()) {
 			compound.setTag("Backpack", stack.writeToNBT(new NBTTagCompound()));
 		}
+		compound.setString("Owner", instance.getOwnerProvider());
 		return compound;
 	}
 
-	@Override
-	public void deserializeNBT(NBTTagCompound nbt) {
-		if (nbt != null && nbt.hasKey("Backpack")) {
-			instance.setBackpack(new ItemStack(nbt.getCompoundTag("Backpack")));
+	static void readFromCompound(IBackpackSlot instance, @Nullable NBTTagCompound compound) {
+		if (compound != null && compound.hasKey("Backpack")) {
+			instance.setBackpack(new ItemStack(compound.getCompoundTag("Backpack")));
 		} else {
 			instance.setBackpack(ItemStack.EMPTY);
+		}
+		if (compound != null && compound.hasKey("Owner")) {
+			instance.setOwnerProvider(compound.getString("Owner"));
+		} else {
+			instance.setOwnerProvider(IBackpackSlot.DEFAULT_OWNER);
 		}
 	}
 
@@ -55,21 +69,12 @@ public class BackpackSlotProvider implements ICapabilitySerializable<NBTTagCompo
 		@Nullable
 		@Override
 		public NBTBase writeNBT(Capability<IBackpackSlot> capability, IBackpackSlot instance, EnumFacing side) {
-			final NBTTagCompound compound = new NBTTagCompound();
-			final ItemStack stack = instance.getBackpack();
-			if (!stack.isEmpty()) {
-				compound.setTag("Backpack", stack.writeToNBT(new NBTTagCompound()));
-			}
-			return compound;
+			return writeToCompound(instance);
 		}
 
 		@Override
 		public void readNBT(Capability<IBackpackSlot> capability, IBackpackSlot instance, EnumFacing side, NBTBase nbt) {
-			if (nbt instanceof NBTTagCompound && ((NBTTagCompound) nbt).hasKey("Backpack")) {
-				instance.setBackpack(new ItemStack(((NBTTagCompound) nbt).getCompoundTag("Backpack")));
-			} else {
-				instance.setBackpack(ItemStack.EMPTY);
-			}
+			readFromCompound(instance, nbt instanceof NBTTagCompound ? (NBTTagCompound) nbt : null);
 		}
 	}
 

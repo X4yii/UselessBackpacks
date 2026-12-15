@@ -12,9 +12,10 @@ import net.minecraft.item.ItemStack;
 public class BackpackSlotTest {
 
 	@Test
-	public void testDefaultSlotIsEmpty() {
+	public void testDefaultSlotIsEmptyWithLegacyOwner() {
 		final BackpackSlotImpl slot = new BackpackSlotImpl();
 		assertTrue(slot.getBackpack().isEmpty());
+		assertEquals(IBackpackSlot.DEFAULT_OWNER, slot.getOwnerProvider());
 	}
 
 	@Test
@@ -25,10 +26,21 @@ public class BackpackSlotTest {
 	}
 
 	@Test
-	public void testCopyFromNullClearsSlot() {
-		final BackpackSlotImpl slot = new BackpackSlotImpl();
-		slot.copyFrom(null);
-		assertEquals(ItemStack.EMPTY, slot.getBackpack());
+	public void testOwnerProviderCopyAndFallback() {
+		final BackpackSlotImpl source = new BackpackSlotImpl();
+		source.setOwnerProvider("bubbles");
+		assertEquals("bubbles", source.getOwnerProvider());
+
+		final BackpackSlotImpl copy = new BackpackSlotImpl();
+		copy.copyFrom(source);
+		assertEquals("bubbles", copy.getOwnerProvider());
+
+		copy.setOwnerProvider("");
+		assertEquals(IBackpackSlot.DEFAULT_OWNER, copy.getOwnerProvider());
+
+		copy.copyFrom(null);
+		assertEquals(ItemStack.EMPTY, copy.getBackpack());
+		assertEquals(IBackpackSlot.DEFAULT_OWNER, copy.getOwnerProvider());
 	}
 
 	@Test

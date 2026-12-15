@@ -14,6 +14,8 @@ import baubles.api.cap.IBaublesItemHandler;
 import baubles.common.init.BaubleTypes;
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
+import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
+import info.u_team.useful_backpacks.capability.IBackpackSlot;
 import info.u_team.useful_backpacks.compat.baubles.BaublesCompat;
 import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.container.BackpackSource;
@@ -29,8 +31,10 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -142,6 +146,8 @@ final class BubblesCompatImpl {
 			return;
 		}
 		ensureBackpackSlotExists(player);
+		migrateFromLegacyIfNeeded(player);
+		updateShadowMirror(player);
 	}
 
 	@SubscribeEvent
@@ -155,6 +161,7 @@ final class BubblesCompatImpl {
 			return;
 		}
 		ensureBackpackSlotExists(player);
+		updateShadowMirror(player);
 	}
 
 	/**
@@ -184,6 +191,70 @@ final class BubblesCompatImpl {
 				container.set(BACKPACK_TYPE, 0);
 			}
 		}
+		BackpackSlotHandler.setShadowMirror(player, PROVIDER_ID, ItemStack.EMPTY);
+	}
+
+	@SubscribeEvent
+	public static void onPlayerSaveToFile(PlayerEvent.SaveToFile event) {
+		updateShadowMirror(event.getEntityPlayer());
+	}
+
+	@SubscribeEvent
+	public static void onPlayerLoggedOut(PlayerLoggedOutEvent event) {
+		updateShadowMirror(event.player);
+	}
+
+	/**
+	 * Migrates a backpack stored in IBackpackSlot (from Legacy Baubles) into Bubbles' native backpack slot.
+	 */
+	private static void migrateFromLegacyIfNeeded(EntityPlayer player) {
+		final IBackpackSlot cap = BackpackSlotHandler.getCapability(player);
+		if (cap == null || PROVIDER_ID.equals(cap.getOwnerProvider())) {
+			return;
+		}
+		final ItemStack legacyStack = cap.getBackpack();
+		if (legacyStack.isEmpty()) {
+			cap.setOwnerProvider(PROVIDER_ID);
+			return;
+		}
+
+		final ItemStack toMove = legacyStack.copy();
+		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+		boolean placed = false;
+
+		if (handler instanceof BaublesContainer) {
+			final BaublesContainer container = (BaublesContainer) handler;
+			for (int i = 0; i < container.getSlots(); i++) {
+				final IBaubleType slotType = container.getSlotType(i);
+				if (slotType != null && TYPE_ID.equals(slotType.getRegistryName()) && container.getStackInSlot(i).isEmpty()) {
+					container.setStackInSlot(i, toMove);
+					placed = true;
+					break;
+				}
+			}
+		}
+
+		if (!placed) {
+			if (!player.inventory.addItemStackToInventory(toMove)) {
+				player.dropItem(toMove, false);
+			}
+		}
+
+		UsefulBackPacksConstants.LOGGER.info("Migrated equipped backpack for {} from '{}' to '{}'", player.getName(), cap.getOwnerProvider(), PROVIDER_ID);
+		cap.setOwnerProvider(PROVIDER_ID);
+		cap.setBackpack(ItemStack.EMPTY);
+	}
+
+	/**
+	 * Keeps IBackpackSlot mirrored with Bubbles' equipped backpack on save/logout so switching back
+	 * to Legacy Baubles or Standalone preserves the backpack and its latest contents with zero dupes.
+	 */
+	private static void updateShadowMirror(EntityPlayer player) {
+		if (player == null || player.world.isRemote) {
+			return;
+		}
+		final ItemStack equipped = getEquippedBackpack(player);
+		BackpackSlotHandler.setShadowMirror(player, PROVIDER_ID, equipped);
 	}
 
 	private static void ensureBackpackSlotExists(EntityPlayer player) {

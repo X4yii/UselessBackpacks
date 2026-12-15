@@ -4,8 +4,11 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import info.u_team.useful_backpacks.UsefulBackPacksConstants;
+import info.u_team.useful_backpacks.config.UselessBackpacksConfig;
 import info.u_team.useful_backpacks.network.PacketHandler;
 import info.u_team.useful_backpacks.network.PacketSyncBackpackSlot;
+import info.u_team.useful_backpacks.slot.BackpackSlotManager;
+import info.u_team.useful_backpacks.slot.IBackpackSlotProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -17,6 +20,7 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.entity.player.PlayerDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
@@ -49,9 +53,22 @@ public final class BackpackSlotHandler {
 		final IBackpackSlot cap = getCapability(player);
 		if (cap != null) {
 			cap.setBackpack(stack);
+			cap.setOwnerProvider(IBackpackSlot.DEFAULT_OWNER);
 			if (player instanceof EntityPlayerMP) {
 				syncToSelfAndTracking((EntityPlayerMP) player);
 			}
+		}
+	}
+
+	/**
+	 * Updates the capability as a shadow mirror owned by an external slot provider (e.g. Bubbles)
+	 * so switching back to Legacy Baubles or Standalone never loses the backpack.
+	 */
+	public static void setShadowMirror(EntityPlayer player, @Nonnull String ownerProvider, @Nonnull ItemStack stack) {
+		final IBackpackSlot cap = getCapability(player);
+		if (cap != null) {
+			cap.setOwnerProvider(ownerProvider);
+			cap.setBackpack(stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
 		}
 	}
 
@@ -59,6 +76,11 @@ public final class BackpackSlotHandler {
 		final PacketSyncBackpackSlot packet = new PacketSyncBackpackSlot(player.getEntityId(), getEquippedBackpack(player));
 		PacketHandler.INSTANCE.sendTo(packet, player);
 		PacketHandler.INSTANCE.sendToAllTracking(packet, player);
+	}
+
+	private static boolean isLegacyProviderActive() {
+		final IBackpackSlotProvider active = BackpackSlotManager.getActiveProvider();
+		return active != null && IBackpackSlot.DEFAULT_OWNER.equals(active.getId());
 	}
 
 	@SubscribeEvent
@@ -87,6 +109,9 @@ public final class BackpackSlotHandler {
 		if (player.world.isRemote || player.world.getGameRules().getBoolean("keepInventory")) {
 			return;
 		}
+		if (!isLegacyProviderActive()) {
+			return;
+		}
 		final IBackpackSlot cap = getCapability(player);
 		if (cap != null && !cap.getBackpack().isEmpty()) {
 			final ItemStack dropped = cap.getBackpack().copy();
@@ -100,9 +125,32 @@ public final class BackpackSlotHandler {
 
 	@SubscribeEvent
 	public static void onPlayerLoggedIn(PlayerLoggedInEvent event) {
-		if (event.player instanceof EntityPlayerMP) {
-			syncToSelfAndTracking((EntityPlayerMP) event.player);
+		if (!(event.player instanceof EntityPlayerMP)) {
+			return;
 		}
+		final EntityPlayerMP player = (EntityPlayerMP) event.player;
+		final IBackpackSlot cap = getCapability(player);
+		final IBackpackSlotProvider active = BackpackSlotManager.getActiveProvider();
+
+		if (cap != null && !cap.getBackpack().isEmpty()) {
+			if (active == null || !UselessBackpacksConfig.common.enableDedicatedSlot) {
+				// No slot provider active or dedicated slot disabled: return trapped backpack to player inventory
+				final ItemStack rescued = cap.getBackpack().copy();
+				cap.setBackpack(ItemStack.EMPTY);
+				cap.setOwnerProvider(IBackpackSlot.DEFAULT_OWNER);
+				if (!player.inventory.addItemStackToInventory(rescued)) {
+					player.dropItem(rescued, false);
+				}
+				player.inventoryContainer.detectAndSendChanges();
+				UsefulBackPacksConstants.LOGGER.info("Returned equipped backpack to {} (dedicated slot unavailable/disabled)", player.getName());
+			} else if (IBackpackSlot.DEFAULT_OWNER.equals(active.getId()) && !IBackpackSlot.DEFAULT_OWNER.equals(cap.getOwnerProvider())) {
+				// Migrated from Bubbles (or another provider) -> Legacy Baubles: adopt the mirrored stack
+				UsefulBackPacksConstants.LOGGER.info("Migrated equipped backpack for {} from '{}' to '{}'", player.getName(), cap.getOwnerProvider(), active.getId());
+				cap.setOwnerProvider(IBackpackSlot.DEFAULT_OWNER);
+			}
+		}
+
+		syncToSelfAndTracking(player);
 	}
 
 	@SubscribeEvent
