@@ -1,22 +1,22 @@
-# Publishing Guide — `uselessbackpacks` v2.0.0
+# Publishing Guide — `uselessbackpacks` v2.1.0
 
 ## Release Artifacts
 Build artifacts are located in `build/libs/`:
-- **Main mod JAR (upload this to GitHub, CurseForge, Modrinth):** `build/libs/uselessbackpacks-1.12.2-2.0.0.jar`
-- **Sources JAR (optional for GitHub Releases):** `build/libs/uselessbackpacks-1.12.2-2.0.0-sources.jar`
+- **Main mod JAR (upload this to GitHub, CurseForge, Modrinth):** `build/libs/uselessbackpacks-1.12.2-2.1.0.jar`
+- **Sources JAR (optional for GitHub Releases):** `build/libs/uselessbackpacks-1.12.2-2.1.0-sources.jar`
 
 Suggested mod icon: `src/main/resources/assets/usefulbackpacks/textures/items/backpack/large.png` (or an upscaled crisp version without interpolation).
 
 ---
 
-## GitHub Release (`v2.0.0`)
+## GitHub Release (`v2.1.0`)
 1. Push branch and tag:
    ```bash
    git push -u origin main --tags
    ```
-2. Create a Release for tag `v2.0.0` titled **`uselessbackpack 1.12.2-2.0.0`**.
-3. Attach `uselessbackpacks-1.12.2-2.0.0.jar` (and `uselessbackpacks-1.12.2-2.0.0-sources.jar`).
-4. Paste the `[1.12.2-2.0.0]` section from `CHANGELOG.md`.
+2. Create a Release for tag `v2.1.0` titled **`uselessbackpack 1.12.2-2.1.0`**.
+3. Attach `uselessbackpacks-1.12.2-2.1.0.jar` (and `uselessbackpacks-1.12.2-2.1.0-sources.jar`).
+4. Paste the `[1.12.2-2.1.0]` section from `CHANGELOG.md`.
 
 ---
 
@@ -51,8 +51,8 @@ An **unofficial, standalone fork** of **Useful Backpacks** for **Minecraft Forge
 
 ## What's New & Fixed
 - **No U Team Core Required:** 100% standalone Forge 1.12.2 mod.
-- **Dedicated Baubles Backpack Slot:** Integrated directly to the right of the Offhand slot in the Baubles inventory GUI (works with Baubles 1.5.2, Baubles-LTS, and BaublesEX without wasting your Body slot). Supports equip/swap, Shift-click unequip, right-click open, `keepInventory`/death drops, multiplayer sync, and back rendering.
-- **Open Backpack Keybind (`B`):** Opens your backpack from the dedicated slot, Baubles, hands, hotbar, or main inventory.
+- **Dedicated Backpack Slot (Bubbles & Legacy Baubles):** Integrates natively into **Bubbles'** scrollable side panel (`usefulbackpacks:backpack` slot) or directly to the right of the Offhand slot in **Legacy Baubles** (without wasting your Body slot), with safe bidirectional migration, grave-mod safe drops (OpenBlocks Graves), multiplayer sync, and back rendering.
+- **Open Backpack Keybind (`F4`):** Opens your backpack with priority `Dedicated Slot -> Hands -> Hotbar -> Main Inventory` (changed from `B` to avoid colliding with Baubles/Bubbles).
 - **Inventory Tooltip Preview:** Hold **Shift** (configurable) to see a clean visual grid or text list of items inside any backpack.
 - **Performance & Bug Fixes:**
   - Dirty-flag NBT saving (no longer serializes the entire backpack 20 times per second).

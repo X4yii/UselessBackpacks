@@ -1,6 +1,19 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.12.2-2.1.0] - 2026-12-16
+### Fixed
+ - **Grave mod duplication fix (OpenBlocks Graves, etc.):** Fixed equipped backpacks being both dropped on the ground and stored inside the grave upon death.
+ - **Safe Baubles ↔ Bubbles migration:** Equipped backpacks and their contents are now preserved when switching between legacy Baubles and Bubbles (or returned to your inventory if both are removed).
+
+### Added
+ - **Native Bubbles support:** Adds a dedicated Backpack slot (with its own icon) directly inside Bubbles' scrollable side panel instead of next to the offhand.
+ - **Config option to disable the dedicated slot (`enableDedicatedSlot`):** Lets you turn off the dedicated backpack slot in both Baubles and Bubbles. *(Singleplayer: if you disable it while wearing a backpack, exit and rejoin the world to recover it — no game restart needed.)*
+ - **Modular slot support:** Decoupled the backpack slot system to easily support additional accessory mods in the future.
+
+### Changed
+ - **Default keybind changed from `B` to `F4`:** Avoids conflicting with Baubles/Bubbles' default `B` key. Keeps the full fallback priority (Dedicated Slot -> Hands -> Hotbar -> Inventory).
+
 ## [1.12.2-2.0.0] - 2026-12-04
 ### Added
  - **Standalone release:** Completely removed the `u_team_core` dependency by migrating all registries, creative tabs, colors, models, and GUI handling to native Forge 1.12.2 APIs.

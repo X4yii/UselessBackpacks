@@ -103,12 +103,13 @@ public final class BackpackSlotHandler {
 		}
 	}
 
-	@SubscribeEvent
+	@SubscribeEvent(priority = EventPriority.HIGH)
 	public static void onPlayerDrops(PlayerDropsEvent event) {
 		final EntityPlayer player = event.getEntityPlayer();
 		if (player.world.isRemote || player.world.getGameRules().getBoolean("keepInventory")) {
 			return;
 		}
+		// Only drop from IBackpackSlot when Legacy Baubles owns the slot; Bubbles handles its own drops.
 		if (!isLegacyProviderActive()) {
 			return;
 		}
@@ -116,10 +117,20 @@ public final class BackpackSlotHandler {
 		if (cap != null && !cap.getBackpack().isEmpty()) {
 			final ItemStack dropped = cap.getBackpack().copy();
 			cap.setBackpack(ItemStack.EMPTY);
-			final EntityItem entityItem = player.dropItem(dropped, true, false);
-			if (entityItem != null) {
-				event.getDrops().add(entityItem);
+			if (player instanceof EntityPlayerMP) {
+				syncToSelfAndTracking((EntityPlayerMP) player);
 			}
+			// Create the EntityItem without spawning it into the world directly.
+			// ForgeEventFactory.onPlayerDrops spawns event.getDrops() if uncancelled,
+			// while grave mods (e.g. OpenBlocks Graves) consume event.getDrops() and cancel the event.
+			final EntityItem entityItem = new EntityItem(player.world, player.posX, player.posY + 0.5D, player.posZ, dropped);
+			entityItem.setDefaultPickupDelay();
+			final float speed = player.world.rand.nextFloat() * 0.5F;
+			final float angle = player.world.rand.nextFloat() * ((float) Math.PI * 2.0F);
+			entityItem.motionX = -Math.sin(angle) * speed;
+			entityItem.motionZ = Math.cos(angle) * speed;
+			entityItem.motionY = 0.2D;
+			event.getDrops().add(entityItem);
 		}
 	}
 

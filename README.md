@@ -11,12 +11,13 @@ An unofficial, standalone fork of **Useful Backpacks** for **Minecraft Forge 1.1
 ## Features & Improvements
 
 - **Standalone (No U Team Core):** Completely removes the `u_team_core` dependency using native Forge 1.12.2 APIs.
-- **Dedicated Baubles Backpack Slot:**
-  - Adds a dedicated backpack slot directly to the right of the Offhand slot inside the Baubles inventory GUI (`GuiPlayerExpanded`), backed by a Forge player capability — works with standard Baubles 1.5.2, Baubles-LTS, and BaublesEX without occupying the `BODY` slot.
-  - Supports left-click equip/swap, Shift-click unequip to inventory, right-click to open directly, hover inventory tooltip preview, `keepInventory` / death drops, multiplayer sync, and optional rendering on the player's back.
-  - Configurable X/Y slot offsets (`baublesSlotOffsetX`, `baublesSlotOffsetY`) and optional legacy `BODY` slot toggle (`allowBaublesBodySlot`).
+- **Decoupled Backpack Slot (Bubbles & Legacy Baubles):**
+  - **Bubbles (modern Curios-like fork):** Registers a native `usefulbackpacks:backpack` slot type with its own icon directly inside Bubbles' scrollable side panel (`autoGrantBubblesSlot = true` grants 1 slot automatically).
+  - **Legacy Baubles (1.5.2 / Baubles-LTS):** Adds a dedicated backpack slot directly to the right of the Offhand slot inside `GuiPlayerExpanded` backed by a Forge player capability — without occupying the `BODY` slot.
+  - Supports left-click equip/swap, Shift-click unequip, right-click open, hover tooltip preview, `keepInventory` / grave-mod safe death drops (compatible with OpenBlocks Graves), multiplayer sync, and optional rendering on the player's back.
+  - Extensible `IBackpackSlotProvider` / `BackpackSlotManager` architecture for future accessory mods.
 - **Open Backpack Keybind:**
-  - Configurable keybind (default: `B`) with priority search: `Dedicated Slot -> Baubles BODY (fallback) -> Main Hand -> Offhand -> Hotbar -> Main Inventory`.
+  - Configurable keybind (default: `F4`, avoiding conflict with Baubles/Bubbles' `B` key) with priority search: `Dedicated Slot (Bubbles / Legacy Baubles) -> Main Hand -> Offhand -> Hotbar -> Main Inventory`.
 - **Inventory Tooltip Preview:**
   - Visual grid tooltip (compact or full backpack layout) and text-list modes, requiring **Shift** by default (`tooltipRequireShift = true`), with safe handling when server NBT sync is disabled (`shareAllNBTData = false`).
 - **Bug Fixes & Performance:**
@@ -38,7 +39,7 @@ An unofficial, standalone fork of **Useful Backpacks** for **Minecraft Forge 1.1
 
 Configs are generated under `config/uselessbackpacks.cfg` and support live in-game updates via Mod Options:
 
-- **Common:** `allowStackingBackpacks`, `maxNestingDepth`, `itemBlacklist`, `allowOpenFromInventory`, `allowCauldronWashing`, `allowBaublesBodySlot`
+- **Common:** `allowStackingBackpacks`, `maxNestingDepth`, `itemBlacklist`, `allowOpenFromInventory`, `allowCauldronWashing`, `enableDedicatedSlot`, `allowBaublesBodySlot`, `autoGrantBubblesSlot`
 - **Client:** `tooltipMode` (`VISUAL`, `TEXT`, `NONE`), `tooltipRequireShift`, `tooltipCompactMode`, `tooltipMaxTextLines`, `respectOtherTooltipMods`, `renderBackpackOnBack`, `baublesSlotOffsetX`, `baublesSlotOffsetY`
 - **Server:** `shareAllNBTData`
 
