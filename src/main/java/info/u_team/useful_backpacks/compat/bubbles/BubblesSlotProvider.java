@@ -9,10 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/**
- * Backpack slot provider backed by Bubbles' native custom slot type ({@code usefulbackpacks:backpack})
- * rendered inside Bubbles' scrollable side panel.
- */
+
 public class BubblesSlotProvider implements IBackpackSlotProvider {
 
 	@Nonnull

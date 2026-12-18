@@ -39,11 +39,7 @@ import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/**
- * Isolated Bubbles integration implementation. Only loaded when {@link BubblesCompat#isAvailable()} is true.
- * Registers a native {@code usefulbackpacks:backpack} slot type in Bubbles' scrollable side panel
- * and handles safe bidirectional migration with Legacy Baubles.
- */
+
 final class BubblesCompatImpl {
 
 	static final String PROVIDER_ID = "bubbles";
@@ -99,7 +95,7 @@ final class BubblesCompatImpl {
 
 	@SideOnly(Side.CLIENT)
 	static void registerClientRender() {
-		// Reuse LayerBackpack on player back without registering Legacy Baubles' offhand overlay
+
 		BaublesCompat.initRenderLayerOnly();
 	}
 
@@ -164,10 +160,7 @@ final class BubblesCompatImpl {
 		updateShadowMirror(player);
 	}
 
-	/**
-	 * When enableDedicatedSlot is false, rescues any backpack sitting in Bubbles' dedicated slot
-	 * back into the player's inventory and removes the dedicated slot from Bubbles' side panel.
-	 */
+	
 	private static void rescueAndRemoveBubblesSlot(EntityPlayer player) {
 		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
 		if (handler instanceof BaublesContainer) {
@@ -204,9 +197,7 @@ final class BubblesCompatImpl {
 		updateShadowMirror(event.player);
 	}
 
-	/**
-	 * Migrates a backpack stored in IBackpackSlot (from Legacy Baubles) into Bubbles' native backpack slot.
-	 */
+	
 	private static void migrateFromLegacyIfNeeded(EntityPlayer player) {
 		final IBackpackSlot cap = BackpackSlotHandler.getCapability(player);
 		if (cap == null || PROVIDER_ID.equals(cap.getOwnerProvider())) {
@@ -245,10 +236,7 @@ final class BubblesCompatImpl {
 		cap.setBackpack(ItemStack.EMPTY);
 	}
 
-	/**
-	 * Keeps IBackpackSlot mirrored with Bubbles' equipped backpack on save/logout so switching back
-	 * to Legacy Baubles or Standalone preserves the backpack and its latest contents with zero dupes.
-	 */
+	
 	private static void updateShadowMirror(EntityPlayer player) {
 		if (player == null || player.world.isRemote) {
 			return;

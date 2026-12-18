@@ -15,11 +15,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/**
- * Backpack slot provider for legacy Baubles (1.5.2 / Baubles-LTS).
- * Uses the {@link BackpackSlotHandler} Forge capability and renders the dedicated slot next to Offhand
- * in {@code GuiPlayerExpanded}, with legacy fallback support for Baubles' BODY slot.
- */
 public class LegacyBaublesSlotProvider implements IBackpackSlotProvider {
 
 	@Nonnull

@@ -36,13 +36,13 @@ public class LayerBackpack implements LayerRenderer<AbstractClientPlayer> {
 
 		GlStateManager.pushMatrix();
 
-		// Follow player torso rotation and crouch offset
+
 		if (player.isSneaking()) {
 			GlStateManager.translate(0.0F, 0.2F, 0.0F);
 		}
 		renderPlayer.getMainModel().bipedBody.postRender(0.0625F);
 
-		// Offset slightly further back if wearing a chestplate
+
 		final boolean hasChestplate = !player.getItemStackFromSlot(EntityEquipmentSlot.CHEST).isEmpty();
 		final float zOffset = hasChestplate ? 0.22F : 0.16F;
 

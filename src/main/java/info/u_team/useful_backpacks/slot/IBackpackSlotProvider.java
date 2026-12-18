@@ -8,26 +8,17 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/**
- * Decoupled provider interface for integrating a dedicated backpack equipment slot
- * with accessory/trinket mods (e.g. Bubbles, legacy Baubles, or future slot mods).
- */
+
 public interface IBackpackSlotProvider {
 
-	/**
-	 * Unique identifier for this provider (e.g. "bubbles", "baubles_legacy").
-	 */
+	
 	@Nonnull
 	String getId();
 
-	/**
-	 * Higher priority providers are selected first when multiple are available.
-	 */
+	
 	int getPriority();
 
-	/**
-	 * Returns true if the target mod / API required by this provider is present at runtime.
-	 */
+	
 	boolean isAvailable();
 
 	default void onConstruction() {

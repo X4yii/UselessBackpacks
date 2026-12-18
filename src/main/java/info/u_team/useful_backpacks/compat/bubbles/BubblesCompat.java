@@ -2,10 +2,7 @@ package info.u_team.useful_backpacks.compat.bubbles;
 
 import net.minecraftforge.fml.common.Loader;
 
-/**
- * Safe runtime detector for Bubbles (the modern Curios-like Baubles fork for 1.12.2).
- * Uses reflective class checks so legacy Baubles 1.5.2 / Baubles-LTS never triggers ClassNotFoundError.
- */
+
 public final class BubblesCompat {
 
 	private static Boolean available;

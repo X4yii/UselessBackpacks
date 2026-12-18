@@ -14,10 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/**
- * Central registry and dispatcher for decoupled backpack slot providers.
- * Selects the highest-priority available provider (e.g. Bubbles > Legacy Baubles).
- */
+
 public final class BackpackSlotManager {
 
 	private static final List<IBackpackSlotProvider> PROVIDERS = new ArrayList<>();
