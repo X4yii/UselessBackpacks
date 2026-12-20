@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'java-library'
-    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.2'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.3'
 }
 
 group = 'info.u_team.useful_backpacks'
@@ -87,4 +87,9 @@ jar {
 
 test {
     useJUnit()
+}
+
+tasks.named('runClient', JavaExec) {
+    minHeapSize = '512M'
+    maxHeapSize = '2G'
 }
