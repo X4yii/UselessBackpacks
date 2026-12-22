@@ -45,30 +45,6 @@ public class ItemBackPack extends Item implements IBauble {
 	}
 
 	@Override
-	public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
-		if (!UselessBackpacksConfig.common.allowCauldronWashing) {
-			return EnumActionResult.PASS;
-		}
-		final ItemStack stack = player.getHeldItem(hand);
-		if (!hasColor(stack)) {
-			return EnumActionResult.PASS;
-		}
-		final IBlockState state = world.getBlockState(pos);
-		if (state.getBlock() == Blocks.CAULDRON) {
-			final int level = state.getValue(BlockCauldron.LEVEL);
-			if (level > 0) {
-				if (!world.isRemote) {
-					removeColor(stack);
-					Blocks.CAULDRON.setWaterLevel(world, pos, state, level - 1);
-					player.addStat(StatList.ARMOR_CLEANED);
-				}
-				return EnumActionResult.SUCCESS;
-			}
-		}
-		return EnumActionResult.PASS;
-	}
-
-	@Override
 	public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
 		if (player == null || hand == null) {
 			return new ActionResult<>(EnumActionResult.FAIL, ItemStack.EMPTY);
@@ -112,21 +88,6 @@ public class ItemBackPack extends Item implements IBauble {
 			tag.setTag("display", new NBTTagCompound());
 		}
 		tag.getCompoundTag("display").setInteger("color", color);
-	}
-
-	public void removeColor(ItemStack stack) {
-		final NBTTagCompound tag = stack.getTagCompound();
-		if (tag == null || !tag.hasKey("display", 10)) {
-			return;
-		}
-		final NBTTagCompound displaytag = tag.getCompoundTag("display");
-		displaytag.removeTag("color");
-		if (displaytag.isEmpty()) {
-			tag.removeTag("display");
-		}
-		if (tag.isEmpty()) {
-			stack.setTagCompound(null);
-		}
 	}
 
 	public boolean hasColor(ItemStack stack) {

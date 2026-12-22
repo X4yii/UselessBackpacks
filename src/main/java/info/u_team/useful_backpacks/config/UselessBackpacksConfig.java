@@ -62,15 +62,11 @@ public final class UselessBackpacksConfig {
 		@Config.Name("allowOpenFromInventory")
 		public boolean allowOpenFromInventory = true;
 
-		@Config.Comment("Allows washing dye off a backpack by right-clicking a filled cauldron.")
-		@Config.Name("allowCauldronWashing")
-		public boolean allowCauldronWashing = true;
-
 		@Config.Comment("If true, enables the dedicated backpack slot (in Bubbles' side scroll or next to Offhand in legacy Baubles). Set to false to disable it completely.")
 		@Config.Name("enableDedicatedSlot")
 		public boolean enableDedicatedSlot = true;
 
-		@Config.Comment("If true, backpacks can also be equipped in Baubles' standard BODY slot in addition to the dedicated backpack slot.")
+		@Config.Comment("If true and enableDedicatedSlot is false, backpacks can be equipped in Baubles' standard BODY slot.")
 		@Config.Name("allowBaublesBodySlot")
 		public boolean allowBaublesBodySlot = false;
 
@@ -102,10 +98,6 @@ public final class UselessBackpacksConfig {
 		@Config.Name("tooltipMaxTextLines")
 		@Config.RangeInt(min = 1, max = 32)
 		public int tooltipMaxTextLines = 8;
-
-		@Config.Comment("If true, avoids rendering duplicate visual tooltips if a conflicting tooltip override is detected.")
-		@Config.Name("respectOtherTooltipMods")
-		public boolean respectOtherTooltipMods = true;
 
 		@Config.Comment("If true and Baubles is installed, renders the equipped backpack on the player's back.")
 		@Config.Name("renderBackpackOnBack")
