@@ -14,14 +14,25 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class PacketOpenBackpack implements IMessage {
 
+	public static final int NO_SPECIFIC_SLOT = -1;
+
+	private int slotIndex = NO_SPECIFIC_SLOT;
+
+	public PacketOpenBackpack() {
+	}
+
+	public PacketOpenBackpack(int slotIndex) {
+		this.slotIndex = slotIndex;
+	}
+
 	@Override
 	public void fromBytes(ByteBuf buf) {
-		// No payload required
+		slotIndex = buf.readInt();
 	}
 
 	@Override
 	public void toBytes(ByteBuf buf) {
-		// No payload required
+		buf.writeInt(slotIndex);
 	}
 
 	public static class Handler implements IMessageHandler<PacketOpenBackpack, IMessage> {
@@ -29,33 +40,46 @@ public class PacketOpenBackpack implements IMessage {
 		@Override
 		public IMessage onMessage(PacketOpenBackpack message, MessageContext ctx) {
 			final EntityPlayerMP player = ctx.getServerHandler().player;
-			player.getServerWorld().addScheduledTask(() -> openFirstAvailableBackpack(player));
+			player.getServerWorld().addScheduledTask(() -> openFirstAvailableBackpack(player, message.slotIndex));
 			return null;
 		}
 
-		private static void openFirstAvailableBackpack(EntityPlayerMP player) {
+		private static void openFirstAvailableBackpack(EntityPlayerMP player, int slotIndex) {
 			if (player == null || !player.isEntityAlive()) {
 				return;
 			}
 
-			// 1. Active backpack slot provider (Bubbles / Legacy Baubles dedicated slot + BODY fallback)
+
+
+			if (slotIndex >= 0) {
+				if (!UselessBackpacksConfig.common.allowRightClickOpenFromInventory || slotIndex >= player.inventory.getSizeInventory()) {
+					return;
+				}
+				final ItemStack stack = player.inventory.getStackInSlot(slotIndex);
+				if (!stack.isEmpty() && stack.getItem() instanceof ItemBackPack) {
+					player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.INVENTORY.getGuiId(), player.world, slotIndex, 0, 0);
+				}
+				return;
+			}
+
+
 			if (BackpackSlotManager.openEquippedBackpack(player)) {
 				return;
 			}
 
-			// 2. Main hand
+
 			if (player.getHeldItemMainhand().getItem() instanceof ItemBackPack) {
 				player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.MAIN_HAND.getGuiId(), player.world, 0, 0, 0);
 				return;
 			}
 
-			// 3. Offhand
+
 			if (player.getHeldItemOffhand().getItem() instanceof ItemBackPack) {
 				player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.OFF_HAND.getGuiId(), player.world, 0, 0, 0);
 				return;
 			}
 
-			// 4. Hotbar (slots 0..8)
+
 			for (int i = 0; i < 9; i++) {
 				final ItemStack stack = player.inventory.getStackInSlot(i);
 				if (!stack.isEmpty() && stack.getItem() instanceof ItemBackPack) {
@@ -64,7 +88,7 @@ public class PacketOpenBackpack implements IMessage {
 				}
 			}
 
-			// 5. Main inventory (slots 9..35)
+
 			if (UselessBackpacksConfig.common.allowOpenFromInventory) {
 				for (int i = 9; i < 36; i++) {
 					final ItemStack stack = player.inventory.getStackInSlot(i);

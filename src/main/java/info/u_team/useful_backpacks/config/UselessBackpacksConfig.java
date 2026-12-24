@@ -73,6 +73,14 @@ public final class UselessBackpacksConfig {
 		@Config.Comment("When Bubbles is installed, automatically grants players 1 dedicated 'usefulbackpacks:backpack' slot in Bubbles' side scroll if they have 0.")
 		@Config.Name("autoGrantBubblesSlot")
 		public boolean autoGrantBubblesSlot = true;
+
+		@Config.Comment({
+				"If true, right-clicking a backpack in the player inventory with an empty cursor opens it directly.",
+				"Also allows switching to another inventory backpack while one is already open.",
+				"Backpacks nested inside another backpack's inventory cannot be opened this way."
+		})
+		@Config.Name("allowRightClickOpenFromInventory")
+		public boolean allowRightClickOpenFromInventory = true;
 	}
 
 	public static class Client {
