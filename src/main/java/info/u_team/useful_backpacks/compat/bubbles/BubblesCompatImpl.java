@@ -182,6 +182,7 @@ final class BubblesCompatImpl {
 			}
 			if (hasDedicatedType) {
 				container.set(BACKPACK_TYPE, 0);
+				syncSlotLayout(player, container);
 			}
 		}
 		BackpackSlotHandler.setShadowMirror(player, PROVIDER_ID, ItemStack.EMPTY);
@@ -261,6 +262,13 @@ final class BubblesCompatImpl {
 			}
 		}
 		container.grow(BACKPACK_TYPE, 1);
+		syncSlotLayout(player, container);
+	}
+
+	private static void syncSlotLayout(EntityPlayer player, BaublesContainer container) {
+		if (player instanceof EntityPlayerMP) {
+			baubles.common.network.PacketHandler.INSTANCE.sendTo(new baubles.common.network.PacketSyncSlots(container.serializeNBT()), (EntityPlayerMP) player);
+		}
 	}
 
 	static int findBackpackSlot(EntityPlayer player) {
