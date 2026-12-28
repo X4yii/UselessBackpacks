@@ -64,7 +64,7 @@ final class BubblesCompatImpl {
 			if (UselessBackpacksConfig.common.enableDedicatedSlot && (slotType == BACKPACK_TYPE || TYPE_ID.equals(slotType.getRegistryName()))) {
 				return true;
 			}
-			return UselessBackpacksConfig.common.allowBaublesBodySlot && slotType == BaubleType.BODY;
+			return UselessBackpacksConfig.common.allowBaublesBodySlot && !UselessBackpacksConfig.common.enableDedicatedSlot && slotType == BaubleType.BODY;
 		}
 
 		@Override
@@ -286,7 +286,7 @@ final class BubblesCompatImpl {
 						return i;
 					}
 				}
-				if (fallbackSlot < 0) {
+				if (!UselessBackpacksConfig.common.enableDedicatedSlot && fallbackSlot < 0) {
 					fallbackSlot = i;
 				}
 			}

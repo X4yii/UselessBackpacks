@@ -47,6 +47,7 @@ public class LegacyBaublesSlotProvider implements IBackpackSlotProvider {
 			if (!dedicated.isEmpty() && dedicated.getItem() instanceof ItemBackPack) {
 				return dedicated;
 			}
+			return ItemStack.EMPTY;
 		}
 		final int baubleSlot = BaublesCompat.findBackpackSlot(player);
 		if (baubleSlot >= 0) {
@@ -63,6 +64,7 @@ public class LegacyBaublesSlotProvider implements IBackpackSlotProvider {
 				player.openGui(UsefulBackpacksMod.getInstance(), BackpackSource.DEDICATED_SLOT.getGuiId(), player.world, 0, 0, 0);
 				return true;
 			}
+			return false;
 		}
 		final int baubleSlot = BaublesCompat.findBackpackSlot(player);
 		if (baubleSlot >= 0) {

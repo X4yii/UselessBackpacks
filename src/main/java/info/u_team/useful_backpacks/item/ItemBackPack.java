@@ -156,7 +156,7 @@ public class ItemBackPack extends Item implements IBauble {
 	@Optional.Method(modid = "baubles")
 	@Override
 	public boolean canEquip(ItemStack itemstack, EntityLivingBase player) {
-		return UselessBackpacksConfig.common.allowBaublesBodySlot;
+		return UselessBackpacksConfig.common.allowBaublesBodySlot && !UselessBackpacksConfig.common.enableDedicatedSlot;
 	}
 
 	@Optional.Method(modid = "baubles")
