@@ -1,50 +1,39 @@
-# UselessBackpacks (`uselessbackpack`)
+# uselessbackpack
 
-An unofficial, standalone fork of **Useful Backpacks** for **Minecraft Forge 1.12.2**.
+A standalone, unofficial fork of **Useful Backpacks** for **Minecraft Forge 1.12.2**, with no `u_team_core` dependency.
 
-> **Fork Notice:** This project is an independent, unofficial fork of [MC-U-Team/Useful-Backpacks](https://github.com/MC-U-Team/Useful-Backpacks) (`1.12.2` branch), licensed under the **Apache License 2.0**. It is not affiliated with or endorsed by U-Team / HyCraftHD. It keeps the original `usefulbackpacks` mod ID, item registry name (`usefulbackpacks:backpack`), metadata, and NBT format so it works as a drop-in replacement for existing 1.12.2 worlds and modpacks.
+Drop-in compatible with the original mod: same mod ID (`usefulbackpacks`), item IDs, metadata, and NBT format. Forked from [MC-U-Team/Useful-Backpacks](https://github.com/MC-U-Team/Useful-Backpacks) under the Apache License 2.0; not affiliated with U-Team / HyCraftHD.
 
-- **Source Code & Releases:** [GitHub (X4yii/UselessBackpacks)](https://github.com/X4yii/UselessBackpacks)
+## Features
 
----
-
-## Features & Improvements
-
-- **Standalone (No U Team Core):** Completely removes the `u_team_core` dependency using native Forge 1.12.2 APIs.
-- **Decoupled Backpack Slot (Bubbles & Legacy Baubles):**
-  - **Bubbles (modern Curios-like fork):** Registers a native `usefulbackpacks:backpack` slot type with its own icon directly inside Bubbles' scrollable side panel (`autoGrantBubblesSlot = true` grants 1 slot automatically).
-  - **Legacy Baubles (1.5.2 / Baubles-LTS):** Adds a dedicated backpack slot directly to the right of the Offhand slot inside `GuiPlayerExpanded` backed by a Forge player capability — without occupying the `BODY` slot.
-  - Supports left-click equip/swap, Shift-click unequip, right-click open, hover tooltip preview, `keepInventory` / grave-mod safe death drops (compatible with OpenBlocks Graves), multiplayer sync, and optional rendering on the player's back.
-  - Extensible `IBackpackSlotProvider` / `BackpackSlotManager` architecture for future accessory mods.
-- **Open Backpack Keybind:**
-  - Configurable keybind (default: `F4`, avoiding conflict with Baubles/Bubbles' `B` key) with priority search: `Dedicated Slot (Bubbles / Legacy Baubles) -> Main Hand -> Offhand -> Hotbar -> Main Inventory`.
-- **Inventory Tooltip Preview:**
-  - Visual grid tooltip (compact or full backpack layout) and text-list modes, requiring **Shift** by default (`tooltipRequireShift = true`), with safe handling when server NBT sync is disabled (`shareAllNBTData = false`).
-- **Bug Fixes & Performance:**
-  - **Dirty-flag NBT persistence:** Only writes backpack contents to NBT when modified instead of serializing every tick (20x/sec).
-  - **Anti-dupe & slot locking:** Locks the exact source slot (`MAIN_HAND`, `OFF_HAND`, `INVENTORY`, `BAUBLE`, `DEDICATED_SLOT`) and enforces `isItemValid` on Shift-Click (`transferStackInSlot`).
-  - **Nesting depth & item blacklist:** Configurable `maxNestingDepth` (default `3`) and `itemBlacklist` (`modid:item` or `modid:item@meta`).
-  - **Cauldron dye washing:** Right-click a filled cauldron to wash dye off a backpack.
-  - **GUI & Recipe fixes:** Displays custom anvil names in the GUI, resets OpenGL color/alpha/blend state, fixes dye recipe edge cases (no `parallelStream`, no black-dye division by zero, rejects >1 backpack in dye grid), supports OreDictionary wool/leather/string, and registers recipes via `RegistryEvent.Register<IRecipe>`.
-- **Mod Integrations (All Optional):**
-  - **Baubles:** Dedicated backpack slot + back renderer.
-  - **JEI / HEI:** Per-color subtype interpreter (`meta:color`), explicit wool-colored & dye recipes for all 16 colors and 3 sizes, and `IAdvancedGuiHandler`.
-  - **Inventory Bogo Sorter:** Registered slot group with exact backpack row widths (5, 9, 13).
-  - **Inventory Tweaks:** Fixed off-by-one hotbar section bug (`size - 9`).
-  - **CraftTweaker / GroovyScript:** Standard `RegistryEvent.Register<IRecipe>` registration with stable registry names.
-
----
+- Three backpack sizes (5x3, 9x6, 13x9) in 16 dye colors.
+- Dedicated backpack slot when **Baubles** or **Bubbles** is installed: inside Bubbles' side panel, or next to the offhand in Baubles. Optional back rendering.
+- **Shift + right-click** a backpack in main hand to equip it, swapping with the currently equipped backpack.
+- **Right-click** a backpack in your inventory to open it directly, even while another backpack is open.
+- **F4** (configurable) opens the first available backpack.
+- Hover tooltips preview backpack contents (visual grid or text list, Shift by default).
+- Configurable nesting depth and item blacklist, dirty-flag NBT saving, `keepInventory` and grave-mod safe drops.
+- Optional integrations: JEI, Inventory Bogo Sorter, Inventory Tweaks.
 
 ## Configuration
 
-Configs are generated under `config/uselessbackpacks.cfg` and support live in-game updates via Mod Options:
+`config/uselessbackpacks.cfg` (editable in-game via Mod Options):
 
-- **Common:** `allowStackingBackpacks`, `maxNestingDepth`, `itemBlacklist`, `allowOpenFromInventory`, `allowCauldronWashing`, `enableDedicatedSlot`, `allowBaublesBodySlot`, `autoGrantBubblesSlot`
-- **Client:** `tooltipMode` (`VISUAL`, `TEXT`, `NONE`), `tooltipRequireShift`, `tooltipCompactMode`, `tooltipMaxTextLines`, `respectOtherTooltipMods`, `renderBackpackOnBack`, `baublesSlotOffsetX`, `baublesSlotOffsetY`
+- **Common:** `allowStackingBackpacks`, `maxNestingDepth`, `itemBlacklist`, `allowOpenFromInventory`, `enableDedicatedSlot`, `allowBaublesBodySlot`, `autoGrantBubblesSlot`, `shiftClickEquipBackpack`, `allowRightClickOpenFromInventory`
+- **Client:** `tooltipMode` (`VISUAL`, `TEXT`, `NONE`), `tooltipRequireShift`, `tooltipCompactMode`, `tooltipMaxTextLines`, `renderBackpackOnBack`, `baublesSlotOffsetX`, `baublesSlotOffsetY`
 - **Server:** `shareAllNBTData`
 
+`allowBaublesBodySlot` only applies when `enableDedicatedSlot` is `false`.
 
+## Building
+
+JDK 21 is required to run Gradle 8.12.1; the mod compiles targeting Java 8 via Gradle's toolchain. Builds use a single worker and `runClient` is limited to 2 GB heap.
+
+```bash
+./gradlew build
+./gradlew runClient
+```
 
 ## License
 
-Licensed under the **Apache License 2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Original item and GUI textures from Useful Backpacks are retained under Apache License 2.0.
+Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Original textures from Useful Backpacks are retained under Apache-2.0.
