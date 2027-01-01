@@ -75,6 +75,14 @@ public final class UselessBackpacksConfig {
 		public boolean autoGrantBubblesSlot = true;
 
 		@Config.Comment({
+				"If true, Shift-right-clicking (use) a backpack in your main hand equips it into the dedicated backpack slot,",
+				"or the Baubles BODY slot when enableDedicatedSlot is false and allowBaublesBodySlot is true.",
+				"If a backpack is already equipped there, it is swapped into your main hand (like armor swapping)."
+		})
+		@Config.Name("shiftClickEquipBackpack")
+		public boolean shiftClickEquipBackpack = true;
+
+		@Config.Comment({
 				"If true, right-clicking a backpack in the player inventory with an empty cursor opens it directly.",
 				"Also allows switching to another inventory backpack while one is already open.",
 				"Backpacks nested inside another backpack's inventory cannot be opened this way."

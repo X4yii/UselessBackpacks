@@ -9,25 +9,21 @@ import info.u_team.useful_backpacks.container.BackpackSource;
 import info.u_team.useful_backpacks.container.ContainerBackPack;
 import info.u_team.useful_backpacks.enums.EnumBackPacks;
 import info.u_team.useful_backpacks.init.UsefulBackPacksCreativeTabs;
+import info.u_team.useful_backpacks.slot.BackpackSlotManager;
 import info.u_team.useful_backpacks.util.BackpackColorUtil;
-import net.minecraft.block.BlockCauldron;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.stats.StatList;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
@@ -51,10 +47,20 @@ public class ItemBackPack extends Item implements IBauble {
 		}
 		final ItemStack held = player.getHeldItem(hand);
 		if (!world.isRemote) {
-			final BackpackSource source = hand == EnumHand.MAIN_HAND ? BackpackSource.MAIN_HAND : BackpackSource.OFF_HAND;
-			player.openGui(UsefulBackpacksMod.getInstance(), source.getGuiId(), world, 0, 0, 0);
+			if (hand == EnumHand.MAIN_HAND && player.isSneaking() && UselessBackpacksConfig.common.shiftClickEquipBackpack && player instanceof EntityPlayerMP) {
+				final EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
+				final ItemStack previous = BackpackSlotManager.equipBackpack(serverPlayer, held.copy());
+				if (previous != null) {
+					player.inventory.setInventorySlotContents(player.inventory.currentItem, previous);
+					serverPlayer.updateHeldItem();
+					player.openContainer.detectAndSendChanges();
+				}
+			} else {
+				final BackpackSource source = hand == EnumHand.MAIN_HAND ? BackpackSource.MAIN_HAND : BackpackSource.OFF_HAND;
+				player.openGui(UsefulBackpacksMod.getInstance(), source.getGuiId(), world, 0, 0, 0);
+			}
 		}
-		return new ActionResult<>(EnumActionResult.SUCCESS, held);
+		return new ActionResult<>(EnumActionResult.SUCCESS, player.getHeldItem(hand));
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package info.u_team.useful_backpacks.compat.baubles;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import info.u_team.useful_backpacks.UsefulBackpacksMod;
 import info.u_team.useful_backpacks.capability.BackpackSlotHandler;
@@ -72,6 +73,21 @@ public class LegacyBaublesSlotProvider implements IBackpackSlotProvider {
 			return true;
 		}
 		return false;
+	}
+
+	@Nullable
+	@Override
+	public ItemStack equipBackpack(@Nonnull EntityPlayerMP player, @Nonnull ItemStack stack) {
+		if (UselessBackpacksConfig.common.enableDedicatedSlot) {
+			final ItemStack previous = BackpackSlotHandler.getEquippedBackpack(player);
+			final ItemStack previousCopy = previous.isEmpty() ? ItemStack.EMPTY : previous.copy();
+			BackpackSlotHandler.setEquippedBackpack(player, stack.copy());
+			return previousCopy;
+		}
+		if (UselessBackpacksConfig.common.allowBaublesBodySlot) {
+			return BaublesCompat.equipBodyBackpack(player, stack);
+		}
+		return null;
 	}
 
 }

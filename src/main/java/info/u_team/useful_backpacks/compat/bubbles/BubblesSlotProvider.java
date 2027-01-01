@@ -1,6 +1,7 @@
 package info.u_team.useful_backpacks.compat.bubbles;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import info.u_team.useful_backpacks.slot.IBackpackSlotProvider;
 import net.minecraft.entity.player.EntityPlayer;
@@ -48,6 +49,12 @@ public class BubblesSlotProvider implements IBackpackSlotProvider {
 	@Override
 	public boolean openEquippedBackpack(@Nonnull EntityPlayerMP player) {
 		return BubblesCompatImpl.openEquippedBackpack(player);
+	}
+
+	@Nullable
+	@Override
+	public ItemStack equipBackpack(@Nonnull EntityPlayerMP player, @Nonnull ItemStack stack) {
+		return BubblesCompatImpl.equipBackpack(player, stack);
 	}
 
 }

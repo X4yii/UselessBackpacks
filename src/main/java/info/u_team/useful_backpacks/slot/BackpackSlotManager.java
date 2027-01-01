@@ -104,4 +104,13 @@ public final class BackpackSlotManager {
 		return provider != null && provider.openEquippedBackpack(player);
 	}
 
+	@Nullable
+	public static ItemStack equipBackpack(@Nullable EntityPlayerMP player, @Nonnull ItemStack stack) {
+		if (player == null || !player.isEntityAlive() || stack.isEmpty()) {
+			return null;
+		}
+		final IBackpackSlotProvider provider = getActiveProvider();
+		return provider != null ? provider.equipBackpack(player, stack) : null;
+	}
+
 }

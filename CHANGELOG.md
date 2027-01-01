@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [1.12.2-2.2.0] - 2026-12-30
+## [1.12.2-2.2.0] - 2026-12-31
 ### Added
  - Shift + right-click a backpack in hand to equip it, swapping with the equipped one
  - Right-click a backpack in your inventory to open it directly

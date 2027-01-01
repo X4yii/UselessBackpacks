@@ -313,6 +313,61 @@ final class BubblesCompatImpl {
 		return true;
 	}
 
+	private static int findDedicatedBackpackSlot(EntityPlayer player) {
+		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+		if (!(handler instanceof BaublesContainer)) {
+			return -1;
+		}
+		final BaublesContainer container = (BaublesContainer) handler;
+		for (int i = 0; i < container.getSlots(); i++) {
+			final IBaubleType slotType = container.getSlotType(i);
+			if (slotType != null && TYPE_ID.equals(slotType.getRegistryName())) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	@Nullable
+	static ItemStack equipBackpack(EntityPlayerMP player, @Nonnull ItemStack stack) {
+		final int slot = UselessBackpacksConfig.common.enableDedicatedSlot ? findDedicatedBackpackSlot(player) : findBodyBackpackSlot(player);
+		if (slot < 0) {
+			return null;
+		}
+		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+		if (!(handler instanceof BaublesContainer)) {
+			return null;
+		}
+		final BaublesContainer container = (BaublesContainer) handler;
+		syncSlotLayout(player, container);
+		final ItemStack previous = container.getStackInSlot(slot);
+		final ItemStack previousCopy = previous.isEmpty() ? ItemStack.EMPTY : previous.copy();
+		container.setStackInSlot(slot, stack.copy());
+		if (UselessBackpacksConfig.common.enableDedicatedSlot) {
+			BackpackSlotHandler.setShadowMirror(player, PROVIDER_ID, stack);
+			BackpackSlotHandler.syncToSelfAndTracking(player);
+		}
+		return previousCopy;
+	}
+
+	private static int findBodyBackpackSlot(EntityPlayer player) {
+		if (!UselessBackpacksConfig.common.allowBaublesBodySlot || UselessBackpacksConfig.common.enableDedicatedSlot) {
+			return -1;
+		}
+		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+		if (!(handler instanceof BaublesContainer)) {
+			return -1;
+		}
+		final BaublesContainer container = (BaublesContainer) handler;
+		for (int i = 0; i < container.getSlots(); i++) {
+			final IBaubleType slotType = container.getSlotType(i);
+			if (slotType == BaubleType.BODY) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	private BubblesCompatImpl() {
 	}
 

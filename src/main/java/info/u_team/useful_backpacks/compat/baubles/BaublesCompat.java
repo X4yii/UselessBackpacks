@@ -1,6 +1,10 @@
 package info.u_team.useful_backpacks.compat.baubles;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
@@ -26,6 +30,14 @@ public final class BaublesCompat {
 			return ItemStack.EMPTY;
 		}
 		return BaublesCompatImpl.getBaubleStack(player, slot);
+	}
+
+	@Nullable
+	public static ItemStack equipBodyBackpack(EntityPlayerMP player, @Nonnull ItemStack stack) {
+		if (!isLoaded() || player == null) {
+			return null;
+		}
+		return BaublesCompatImpl.equipBodyBackpack(player, stack);
 	}
 
 	@SideOnly(Side.CLIENT)

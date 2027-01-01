@@ -2,12 +2,17 @@ package info.u_team.useful_backpacks.compat.baubles;
 
 import java.util.Map;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import baubles.api.BaubleType;
 import baubles.api.BaublesApi;
 import baubles.api.cap.IBaublesItemHandler;
 import info.u_team.useful_backpacks.item.ItemBackPack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.relauncher.Side;
@@ -38,6 +43,24 @@ final class BaublesCompatImpl {
 			return ItemStack.EMPTY;
 		}
 		return handler.getStackInSlot(slot);
+	}
+
+	@Nullable
+	static ItemStack equipBodyBackpack(EntityPlayerMP player, @Nonnull ItemStack stack) {
+		final IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+		if (handler == null) {
+			return null;
+		}
+		for (int slot = 0; slot < handler.getSlots(); slot++) {
+			if (!BaubleType.BODY.hasSlot(slot) || !handler.isItemValidForSlot(slot, stack, player)) {
+				continue;
+			}
+			final ItemStack previous = handler.getStackInSlot(slot);
+			final ItemStack previousCopy = previous.isEmpty() ? ItemStack.EMPTY : previous.copy();
+			handler.setStackInSlot(slot, stack.copy());
+			return previousCopy;
+		}
+		return null;
 	}
 
 	@SideOnly(Side.CLIENT)
